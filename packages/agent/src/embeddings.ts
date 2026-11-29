@@ -1,13 +1,27 @@
 import { VertexAIEmbeddings } from '@langchain/google-vertexai';
 
 import { EMBEDDING_DIMENSIONS } from './db/schema.js';
+import type { EmbeddingsClient } from './nodes/retrieve.js';
 
-// Criação do cliente real isolada numa função própria: o modo DEMO (aula futura) troca
-// esta chamada por um fake, sem tocar no resto do seed.
+// DEMO=true não chama a Vertex AI — o vetor devolvido não importa porque em modo demo
+// buscar() também é uma fixture (ver db/retrieve-demo.ts) que ignora o embedding recebido.
+function criarEmbeddingsDemo(): EmbeddingsClient {
+  return {
+    async embedQuery() {
+      return new Array(EMBEDDING_DIMENSIONS).fill(0);
+    },
+  };
+}
+
+// Instância concreta, com embedDocuments() em lote — usada pelo seed (seed/run.ts), que
+// nunca roda em modo demo: semear o banco com vetores fake não faz sentido. O grafo usa
+// criarEmbeddings() abaixo, que só precisa de embedQuery() e respeita o modo demo.
 export function criarEmbeddingsReal(): VertexAIEmbeddings {
   const projectId = process.env.GOOGLE_CLOUD_PROJECT_ID;
   if (!projectId) {
-    throw new Error('GOOGLE_CLOUD_PROJECT_ID não configurada — necessária pra autenticar na Vertex AI.');
+    throw new Error(
+      'GOOGLE_CLOUD_PROJECT_ID não configurada — necessária pra autenticar na Vertex AI.',
+    );
   }
 
   return new VertexAIEmbeddings({
@@ -19,4 +33,9 @@ export function criarEmbeddingsReal(): VertexAIEmbeddings {
     apiKey: '',
     authOptions: { projectId },
   });
+}
+
+export function criarEmbeddings(): EmbeddingsClient {
+  if (process.env.DEMO === 'true') return criarEmbeddingsDemo();
+  return criarEmbeddingsReal();
 }
