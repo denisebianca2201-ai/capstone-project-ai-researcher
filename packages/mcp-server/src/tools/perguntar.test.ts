@@ -8,7 +8,7 @@ describe('makePerguntarTool', () => {
     const graph: GraphLike = {
       invoke: vi.fn().mockResolvedValue({ answerText: 'A receita foi R$ 56,7 bilhões.' }),
     };
-    const perguntar = makePerguntarTool(graph);
+    const perguntar = makePerguntarTool(() => graph);
 
     const resultado = await perguntar({ question: 'Qual a receita da Vale?' });
 
@@ -23,11 +23,23 @@ describe('makePerguntarTool', () => {
     const graph: GraphLike = {
       invoke: vi.fn().mockRejectedValue(new Error('Vertex AI indisponível')),
     };
-    const perguntar = makePerguntarTool(graph);
+    const perguntar = makePerguntarTool(() => graph);
 
     const resultado = await perguntar({ question: 'x' });
 
     expect(resultado.isError).toBe(true);
     expect(JSON.stringify(resultado.content)).not.toContain('Vertex AI indisponível');
+  });
+
+  it('devolve isError também quando a construção do grafo falha', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const perguntar = makePerguntarTool(() => {
+      throw new Error('SERPER_API_KEY não configurada');
+    });
+
+    const resultado = await perguntar({ question: 'x' });
+
+    expect(resultado.isError).toBe(true);
+    expect(JSON.stringify(resultado.content)).not.toContain('SERPER_API_KEY');
   });
 });

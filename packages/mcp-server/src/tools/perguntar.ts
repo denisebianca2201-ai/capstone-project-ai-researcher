@@ -7,6 +7,10 @@ export interface GraphLike {
   invoke(input: { question: string }): Promise<{ answerText: string }>;
 }
 
+// A tool recebe uma função, não o grafo pronto: o grafo só é pedido quando alguém pergunta,
+// então o servidor sobe e lista a tool mesmo sem Postgres nem Vertex AI configurados.
+export type GetGraph = () => GraphLike;
+
 const MENSAGEM_DE_FALHA = 'Não foi possível responder agora. Tente novamente em instantes.';
 
 // Descrição lida pelo cliente MCP (Claude Desktop etc.) pra decidir quando chamar a tool —
@@ -32,10 +36,11 @@ export const perguntarConfig = {
   inputSchema: perguntarInputSchema,
 };
 
-export function makePerguntarTool(graph: GraphLike) {
+export function makePerguntarTool(getGraph: GetGraph) {
   return async function perguntar({ question }: { question: string }): Promise<CallToolResult> {
     try {
-      const estadoFinal = await graph.invoke({ question });
+      // getGraph() fica dentro do try: a construção do grafo real também pode falhar.
+      const estadoFinal = await getGraph().invoke({ question });
       return { content: [{ type: 'text', text: estadoFinal.answerText }] };
     } catch (error) {
       // Degradação graciosa (E.6): o detalhe vai pro log, o cliente MCP recebe só a mensagem
