@@ -18,7 +18,8 @@ describe('makePerguntarTool', () => {
     });
   });
 
-  it('devolve isError, sem propagar a exceção, quando o grafo falha', async () => {
+  it('devolve isError com mensagem genérica, sem vazar a exceção, quando o grafo falha', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const graph: GraphLike = {
       invoke: vi.fn().mockRejectedValue(new Error('Vertex AI indisponível')),
     };
@@ -27,9 +28,6 @@ describe('makePerguntarTool', () => {
     const resultado = await perguntar({ question: 'x' });
 
     expect(resultado.isError).toBe(true);
-    expect(resultado.content[0]).toMatchObject({
-      type: 'text',
-      text: expect.stringContaining('Vertex AI indisponível'),
-    });
+    expect(JSON.stringify(resultado.content)).not.toContain('Vertex AI indisponível');
   });
 });

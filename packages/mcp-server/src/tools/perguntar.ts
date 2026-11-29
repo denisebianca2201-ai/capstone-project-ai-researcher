@@ -7,6 +7,8 @@ export interface GraphLike {
   invoke(input: { question: string }): Promise<{ answerText: string }>;
 }
 
+const MENSAGEM_DE_FALHA = 'Não foi possível responder agora. Tente novamente em instantes.';
+
 // Descrição lida pelo cliente MCP (Claude Desktop etc.) pra decidir quando chamar a tool —
 // é prompt, não documentação pra humano. Precisa deixar claro o domínio (20 empresas da B3,
 // dados da CVM) e o guardrail (nunca recomenda), pra o cliente não tratar isso como consultoria.
@@ -36,13 +38,11 @@ export function makePerguntarTool(graph: GraphLike) {
       const estadoFinal = await graph.invoke({ question });
       return { content: [{ type: 'text', text: estadoFinal.answerText }] };
     } catch (error) {
-      // Mesma filosofia de degradação graciosa do resto do projeto (E.6): a tool nunca
-      // deixa a exceção crua vazar pro cliente MCP, devolve isError com uma mensagem clara.
-      const detalhe = error instanceof Error ? error.message : String(error);
-      return {
-        content: [{ type: 'text', text: `Não foi possível responder agora: ${detalhe}` }],
-        isError: true,
-      };
+      // Degradação graciosa (E.6): o detalhe vai pro log, o cliente MCP recebe só a mensagem
+      // genérica. console.error escreve em stderr — no transporte stdio, o stdout é o canal
+      // do protocolo e não pode receber log.
+      console.error(error);
+      return { content: [{ type: 'text', text: MENSAGEM_DE_FALHA }], isError: true };
     }
   };
 }
