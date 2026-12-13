@@ -1,23 +1,24 @@
 {
-  "version": 1,
   "skills": {
     "angular-developer": {
-      "source": "angular/skills",
-      "sourceType": "github",
+      "computedHash": "c206130abe3b0948415471f8b70141cfabb26856be9463d6ebfb800a46cedf62",
       "skillPath": "angular-developer/SKILL.md",
-      "computedHash": "ded1e95fb8d75d60901201665c6ab7e348eec3b79a6c53824c4a30a487d99f58"
+      "source": "angular/skills",
+      "sourceType": "github"
     },
     "angular-new-app": {
-      "source": "angular/skills",
-      "sourceType": "github",
+      "computedHash": "0be79572cc707eaf995feb4f3d767594765656edc5deda33b9afa5c7bb177d00",
       "skillPath": "angular-new-app/SKILL.md",
-      "computedHash": "49bd84ab08bd3498c52f476bed48fbb942dc6dbc0925607e84549adbed34bccf"
+      "source": "angular/skills",
+      "sourceType": "github"
     },
     "langfuse": {
-      "source": "langfuse/skills",
-      "sourceType": "github",
+      "commit": "efefd931f34be4107f69350d258af7f88e9b07cd",
+      "computedHash": "be7071becb6778d02109a77c564a67c633b9decae2eb5350ab3ff9817732c84c",
       "skillPath": "skills/langfuse/SKILL.md",
-      "computedHash": "4392a446a082b673da56fd11f731d9e921c1205400500eb65e403bdd69f5138a"
+      "source": "langfuse/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
