@@ -11,3 +11,6 @@ pnpm-lock.yaml
 # Exportado do Claude Design (F.1) — não é código nosso, e o .dc.html nem é HTML padrão
 # (Prettier trava em "<input ...></input>", que a própria ferramenta gera)
 docs/design/prototype
+
+# Gerado pelo drizzle-kit e reescrito a cada migração — nunca formatar à mão
+packages/agent/migrations/meta
